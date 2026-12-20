@@ -2,13 +2,13 @@
 
 同时追踪多个 [SteamPY](https://steampy.com/) 国区 CDK 商品的**最低在售挂单价**。在本机浏览器查看实时曲线，为每款游戏设置多档目标价，达到目标后通过邮件接收商品链接。
 
-**[下载 Windows 64 位版（EXE，8.56 MiB）](https://raw.githubusercontent.com/Chenshengm/steampy-price-detector/windows-x64/SteamPY-Price-Detector.exe)** · 双击运行，无需安装 Python
+**[下载 Windows 64 位版（EXE，8.57 MiB）](https://raw.githubusercontent.com/Chenshengm/steampy-price-detector/windows-x64/SteamPY-Price-Detector.exe)** · [备用 ZIP 下载](https://github.com/Chenshengm/steampy-price-detector/archive/refs/heads/windows-x64.zip) · 无需安装 Python
 
 [Windows 快速开始](#windows-快速开始) · [实测曲线](#实测曲线) · [从源码运行](#从源码运行) · [邮件提醒](#邮件提醒) · [后台运行](#后台运行) · [常见问题](#常见问题)
 
 ## Windows 快速开始
 
-1. 双击下载的 `SteamPY-Price-Detector.exe`，默认浏览器会打开本机设置页。
+1. 双击 `SteamPY-Price-Detector.exe`，默认浏览器会打开本机设置页。使用备用 ZIP 时，先解压，再双击文件夹里的 EXE。
 2. 粘贴 SteamPY **国区 CDK 详情页链接**，或点 **填入示例** 试用下方曲线中的游戏。提醒价可填 `33, 32`，只看曲线就留空。点 **＋ 添加游戏** 可同时追踪多款游戏。
 3. 在 Edge 或 Chrome 登录 [SteamPY](https://steampy.com/)，按 **F12**，打开 **应用 → 本地存储 → https://steampy.com**。复制 `accessToken` 的值，粘贴到设置页的 **登录令牌**。
 4. 需要提醒时，勾选 **QQ 邮箱到价提醒**，填写 QQ 邮箱地址和 [SMTP 授权码](https://help.mail.qq.com/detail/106/985)。收件邮箱留空即发给自己。
@@ -25,7 +25,7 @@
 <details>
 <summary>下载文件校验值与运行库许可</summary>
 
-SHA-256 `63bd81b14e1a1c39dd020b5efc72fab283cfa03cf493ea813f3dcf43bb0072a8`
+SHA-256 `2f7fabf7179a3f0f3f9c8a8835b89100b2b213fd886b15b0489ecaa8075a63ab`
 
 [Python 运行库许可](https://github.com/Chenshengm/steampy-price-detector/blob/windows-x64/PYTHON-LICENSE.txt)
 
