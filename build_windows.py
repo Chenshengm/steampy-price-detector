@@ -21,6 +21,8 @@ if __name__ == "__main__":
             "SteamPY-Price-Detector",
             "--add-data",
             "static:static",
+            "--add-data",
+            f"{Path(sys.base_prefix) / 'LICENSE.txt'}:.",
             "--icon",
             "icon.ico",
             "desktop.py",

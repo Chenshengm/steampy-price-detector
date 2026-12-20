@@ -2,12 +2,12 @@
 
 import json
 import smtplib
-import sqlite3
 import ssl
 import time
 from datetime import datetime, timezone, timedelta
 from email.message import EmailMessage
 from pathlib import Path
+from storage import transaction
 
 
 def send_message(config, subject, body):
@@ -57,7 +57,7 @@ class MailAlerts:
                 )
 
     def db(self):
-        return sqlite3.connect(self.db_path, timeout=10)
+        return transaction(self.db_path)
 
     def load_config(self):
         if self.runtime_config is not None:

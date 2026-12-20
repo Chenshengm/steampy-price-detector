@@ -5,7 +5,6 @@ import io
 import json
 import os
 import secrets
-import sqlite3
 import threading
 import time
 import urllib.error
@@ -15,6 +14,7 @@ from decimal import Decimal, InvalidOperation
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from mail_alerts import MailAlerts
+from storage import transaction
 
 ROOT = Path(__file__).resolve().parent
 from settings import load_watchlist
@@ -144,7 +144,7 @@ class Monitor:
         )
 
     def db(self):
-        return sqlite3.connect(self.db_path, timeout=10)
+        return transaction(self.db_path)
 
     def configure(self, action, token=""):
         with self.lock:

@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -7,9 +8,28 @@ from unittest.mock import patch
 from urllib.request import Request, urlopen
 
 from desktop import DesktopServer
+from storage import transaction
 
 
 class DesktopTests(unittest.TestCase):
+    def test_history_is_closed_after_commit_and_rollback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "history.sqlite3"
+            with transaction(path) as first:
+                first.execute("CREATE TABLE prices(cents INTEGER)")
+                first.execute("INSERT INTO prices VALUES (3300)")
+            with self.assertRaises(sqlite3.ProgrammingError):
+                first.execute("SELECT 1")
+            with self.assertRaises(ValueError):
+                with transaction(path) as failed:
+                    failed.execute("INSERT INTO prices VALUES (3200)")
+                    raise ValueError("cancel sample")
+            with self.assertRaises(sqlite3.ProgrammingError):
+                failed.execute("SELECT 1")
+            with transaction(path) as check:
+                self.assertEqual(check.execute("SELECT * FROM prices").fetchall(), [(3300,)])
+            path.unlink()
+
     def test_first_run_sampling_alert_and_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
