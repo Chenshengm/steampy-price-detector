@@ -5,6 +5,11 @@ const money=c=>c==null?'—':'¥'+(c/100).toFixed(2);
 const stamp=ts=>new Date(ts*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
 function render(){
   if(!state)return;
+  if(state.desktop){
+    $('edit').hidden=$('quit').hidden=false;
+    $('mail-status').nextElementSibling.textContent='在顶部「监测设置」中开启 QQ 邮箱提醒。退出程序后需要重新配置邮箱。';
+    document.querySelector('footer').textContent='关闭标签页后程序继续运行。再次双击可打开仪表盘，点击「退出程序」停止运行。';
+  }
   const picker=$('game');
   if(!picker.options.length){
     for(const [key,title] of Object.entries(state.games)) picker.add(new Option(title,key));
@@ -72,4 +77,13 @@ document.querySelectorAll('[data-hours]').forEach(button=>button.addEventListene
 $('chart').addEventListener('mousemove',event=>{if(!points.length)return;const x=event.offsetX;const p=points.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);$('tooltip').hidden=false;$('tooltip').textContent=stamp(p.s.ts)+' · '+money(p.s.cents);});
 $('chart').addEventListener('mouseleave',()=>{$('tooltip').hidden=true;});
 window.addEventListener('resize',draw);
-refresh();setInterval(refresh,5000);setInterval(tick,1000);
+const refreshTimer=setInterval(refresh,5000),clockTimer=setInterval(tick,1000);
+$('quit').onclick=async()=>{
+  if(!state || !confirm('退出后将停止全部采集，确定退出？'))return;
+  const response=await fetch('/api/quit',{method:'POST',headers:{'X-CSRF':state.csrf}});
+  if(response.ok){
+    clearInterval(refreshTimer);clearInterval(clockTimer);++requestId;
+    document.querySelector('main').textContent='程序已退出，可以关闭此页面。';
+  }
+};
+refresh();

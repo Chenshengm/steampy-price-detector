@@ -8,3 +8,6 @@ data/
 reports/
 .env*
 .venv/
+dist/
+build/
+*.spec

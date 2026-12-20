@@ -40,6 +40,7 @@ class MailAlerts:
         self, db_path, config_path, sender=send_message, *, game, title, thresholds
     ):
         self.game, self.title, self.thresholds = game, title, thresholds
+        self.runtime_config = None
         self.db_path, self.config_path, self.sender = db_path, Path(config_path), sender
         self.status = "等待首次采样"
         with self.db() as db:
@@ -59,6 +60,11 @@ class MailAlerts:
         return sqlite3.connect(self.db_path, timeout=10)
 
     def load_config(self):
+        if self.runtime_config is not None:
+            if not self.runtime_config:
+                self.status = "邮件提醒未开启 · 可在监测设置中配置"
+                return None
+            return self.runtime_config
         if not self.config_path.exists():
             self.status = "邮件未配置 · 请填写 mail.json"
             return None

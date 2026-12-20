@@ -25,6 +25,10 @@ def parse_game(value):
 
 def load_watchlist(path):
     data = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
+    return parse_watchlist(data)
+
+
+def parse_watchlist(data):
     interval = data.get("interval", 20)
     if type(interval) is not int or not 20 <= interval <= 86400:
         raise ValueError("interval 应为 20 至 86400 之间的整数秒")

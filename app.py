@@ -133,6 +133,7 @@ class Monitor:
         self.status = "请配置登录令牌以开始查询"
         self.failures = 0
         self.busy = False
+        self.closed = False
         with self.db() as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS samples (id INTEGER PRIMARY KEY, ts REAL NOT NULL, cents INTEGER, status TEXT NOT NULL)"
@@ -169,9 +170,17 @@ class Monitor:
             self.generation += 1
             self.wake.set()
 
+    def stop(self):
+        with self.lock:
+            self.closed = True
+            self.configure("pause")
+            self.token = ""
+
     def run(self):
         while True:
             with self.lock:
+                if self.closed:
+                    return
                 ready = self.enabled and time.time() >= (self.next_at or 0)
                 token, generation = self.token, self.generation
                 if ready:
@@ -280,10 +289,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond({"error": "Invalid host"}, status=403)
         url = urllib.parse.urlparse(self.path)
         monitors = self.server.monitors
-        game = urllib.parse.parse_qs(url.query).get("game", [next(iter(monitors))])[0]
-        if game not in monitors:
+        game = urllib.parse.parse_qs(url.query).get("game", [next(iter(monitors), "")])[
+            0
+        ]
+        if url.path.startswith("/api/") and game not in monitors:
             return self.respond({"error": "未知商品"}, status=404)
-        monitor = monitors[game]
+        monitor = monitors.get(game)
         if url.path == "/api/state":
             try:
                 hours = int(urllib.parse.parse_qs(url.query).get("hours", ["24"])[0])
@@ -294,6 +305,7 @@ class Handler(BaseHTTPRequestHandler):
             data = monitor.snapshot(hours)
             data["games"] = {key: m.title for key, m in monitors.items()}
             data["csrf"] = self.server.csrf
+            data["desktop"] = getattr(self.server, "desktop", False)
             return self.respond(data)
         if url.path == "/api/export":
             out = io.StringIO()
@@ -324,19 +336,20 @@ class Handler(BaseHTTPRequestHandler):
             (ROOT / "static" / name).read_bytes(), mime + "; charset=utf-8"
         )
 
-    def do_POST(self):
+    def check_origin(self):
         origin = self.headers.get("Origin")
         allowed_origins = (
             f"http://127.0.0.1:{self.server.server_port}",
             f"http://localhost:{self.server.server_port}",
         )
-        if (
-            not self.host_ok()
-            or origin not in allowed_origins
-            or not secrets.compare_digest(
-                self.headers.get("X-CSRF", ""), self.server.csrf
-            )
-        ):
+        return (
+            self.host_ok()
+            and origin in allowed_origins
+            and secrets.compare_digest(self.headers.get("X-CSRF", ""), self.server.csrf)
+        )
+
+    def do_POST(self):
+        if not self.check_origin():
             return self.respond({"error": "请求校验失败，请刷新本机页面。"}, status=403)
         if self.path != "/api/control":
             return self.respond({"error": "Not found"}, status=404)

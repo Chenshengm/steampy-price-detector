@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>监测设置 · SteamPY</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/setup.js"></script>
+</head>
+<body>
+<main class="setup">
+  <header>
+    <div class="brand"><span class="dot"></span> SteamPY <span class="muted"> / 价格监测</span></div>
+    <div class="tools"><a href="/" id="back" hidden>返回仪表盘</a><button id="quit">退出程序</button></div>
+  </header>
+  <h1 id="heading">开始追踪游戏价格</h1>
+  <p class="muted">跟踪国区 CDK 的最低在售价格，达到目标价时可通过邮件提醒。</p>
+  <form id="setup" autocomplete="off">
+    <section>
+      <div class="section-title"><h2>监测清单</h2><button type="button" id="example">填入示例</button></div>
+      <div id="rows"></div>
+      <template id="row">
+        <div class="entry">
+          <label>SteamPY 商品链接或 gameId<input class="url" required placeholder="粘贴国区 CDK 详情页链接"></label>
+          <label>游戏名称（选填）<input class="name" placeholder="默认显示商品 ID" maxlength="150"></label>
+          <label>提醒价（元）<input class="levels" placeholder="如 33, 32" inputmode="text"></label>
+          <button class="remove" type="button">移除</button>
+        </div>
+      </template>
+      <div class="section-title"><button type="button" id="add">＋ 添加游戏</button>
+        <label class="compact">每 <input id="interval" type="number" value="20" min="20" max="86400" required> 秒采样</label>
+      </div>
+      <small>多档价格用逗号分隔，留空仅记录曲线。移除游戏后，已采集的记录仍会保留。</small>
+    </section>
+    <section>
+      <div class="section-title"><h2>连接 SteamPY</h2><a href="https://steampy.com/" target="_blank" rel="noreferrer">去登录 ↗</a></div>
+      <label>登录令牌（AccessToken）<input id="token" type="password" placeholder="粘贴登录令牌后开始监测" autocomplete="off"></label>
+      <details><summary>在哪里找到登录令牌？</summary>
+        <ol><li>在 Edge 或 Chrome 中打开 SteamPY 并登录。</li>
+        <li>在商品页按 F12，在顶部的「应用」中展开「本地存储」，选择 steampy.com。</li>
+        <li>复制 accessToken 对应的值，回到这里粘贴。退出程序后需要重新填写。</li></ol>
+      </details>
+    </section>
+    <section>
+      <label class="toggle"><input id="notify" type="checkbox"> QQ 邮箱到价提醒 <span class="muted">选填</span></label>
+      <fieldset id="email" hidden disabled>
+        <label>QQ 发件邮箱<input type="email" required id="address" placeholder="123456@qq.com"></label>
+        <label>SMTP 授权码<input type="password" id="password" autocomplete="off" placeholder="填写授权码"></label>
+        <label>收件邮箱<input type="email" id="to" placeholder="留空发给自己"></label>
+      </fieldset>
+      <small id="mail-hint" hidden>退出程序后需重新开启并填写授权码。<a href="https://help.mail.qq.com/detail/106/985" target="_blank" rel="noreferrer">如何生成授权码 ↗</a></small>
+    </section>
+    <div class="actions"><button type="submit" id="run" class="primary" disabled>保存并开始监测</button><button type="submit" id="save" disabled>仅保存清单并暂停</button></div>
+    <p role="alert" id="message"></p>
+  </form>
+</main>
+</body></html>
