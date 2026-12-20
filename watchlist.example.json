@@ -1,0 +1,7 @@
+{
+  "interval": 20,
+  "games": [
+    {"game": "https://steampy.com/cdkDetail?name=cn&gameId=123456789012345678", "title": "示例游戏 A", "alerts": [33, 32]},
+    {"game": "234567890123456789", "title": "示例游戏 B", "alerts": []}
+  ]
+}

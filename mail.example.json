@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "host": "填写邮箱服务商的SMTP地址",
+  "port": 465,
+  "security": "ssl",
+  "username": "发件邮箱",
+  "password": "SMTP授权码",
+  "from_address": "",
+  "to_address": "收件邮箱"
+}
