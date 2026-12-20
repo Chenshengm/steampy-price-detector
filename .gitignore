@@ -1,0 +1,10 @@
+__pycache__/
+*.sqlite3*
+*.log
+mail.json
+
+watchlist.json
+data/
+reports/
+.env*
+.venv/
